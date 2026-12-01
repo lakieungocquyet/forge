@@ -1152,8 +1152,8 @@ const inputBoxStyle = ({ opacity = 1 , backgroundcolor = "#F1F5F9"} = {}) => ({
 
 export const DECOMPOSE_STAGES = [
     { id: "validate", title: "Input validation" },
-    { id: "exec",     title: "Execute idxstats" },
     { id: "init",     title: "Build tracy index" },
+    { id: "exec",     title: "Execute decompose" },
     { id: "vcf",      title: "Convert BCF to VCF" },
     { id: "collect",  title: "Collect output" },
 ];
@@ -1176,7 +1176,8 @@ function TracyDecompose () {
     const [minKmerSupportFocused, setMinKmerSupportFocused] = useState(false)
     const [maxIndelSize, setMaxIndelSize] = useState("1000") // -i [ --maxindel ] arg (=1000)    max. indel size in Sanger trace
     const [maxIndelSizeFocused, setMaxIndelSizeFocused] = useState(false)
-    const [annotateOption, setAnnotateOption] = useState(null) // -a [ --annotate ] arg    annotate variants [homo_sapiens|homo_sapiens_hg19|mus_musculus|danio_rerio|...]
+    const [isAnnotated, setIsAnnotated] = useState(true)
+    const [annotateOption, setAnnotateOption] = useState("homo_sapiens_hg19") // -a [ --annotate ] arg    annotate variants [homo_sapiens|homo_sapiens_hg19|mus_musculus|danio_rerio|...]
     const [isCallVariants, setIsCallVariants] = useState(true) // -v [ --callVariants ]    call variants in trace
     // Alignment options
     const [gapOpen, setGapOpen] = useState("-10") // -g [ --gapopen ] arg (=-10)    gap open
@@ -1305,6 +1306,15 @@ function TracyDecompose () {
         opts.push("-r", `{${refFile.name}}`) // Required        
         opts.push("-l", "100") // Default by WASM
         opts.push("-o", `/tmp/${inputFile.name}`) // Default by WASM
+        if (peakRatio !== "")                   opts.push("-p", peakRatio)
+        if (kmerSize !== "")                    opts.push("-k", kmerSize)
+        if (minKmerSupport !== "")              opts.push("-s", minKmerSupport)
+        if (maxIndelSize !== "")                opts.push("-i", maxIndelSize)
+        if (gapOpen !== "")                     opts.push("-g", gapOpen)
+        if (gapExtension !== "")                opts.push("-e", gapExtension)
+        if (match !== "")                       opts.push("-m", match)
+        if (mismatch !== "")                    opts.push("-n", mismatch)
+        if (isAnnotated)                        opts.push("-a", annotateOption)
         if (leftChromatogramTrimSize !== "")    opts.push("-q", leftChromatogramTrimSize);
         if (rightChromatogramTrimSize !== "")   opts.push("-u", rightChromatogramTrimSize);
         if (isCallVariants)                     opts.push("-v")        
@@ -1331,7 +1341,7 @@ function TracyDecompose () {
                         return [new File([r1.results[indexFileName]], indexFileName), new File([r1.results[idxFileCheckName]], idxFileCheckName)];
                     });
                 },
-                { running: "Preparing index", done: "Samtools module initialized" }
+                { running: "Preparing index", done: "Tracy module initialized" }
             );
             // Stage 3
             const r2 = await step(
@@ -2186,7 +2196,7 @@ function TracyDecompose () {
                                 }}
                                 onFocus={() => setMinKmerSupportFocused(true)}
                                 disabled={locked}
-                                placeholder="15"
+                                placeholder="3"
                                 style={{
                                     width: "100%",
                                     boxSizing: "border-box",
@@ -2482,7 +2492,7 @@ function TracyDecompose () {
                                 }}
                                 onFocus={() => setGapExtensionFocused(true)}
                                 disabled={locked}
-                                placeholder="15"
+                                placeholder="-4"
                                 style={{
                                     width: "100%",
                                     boxSizing: "border-box",
@@ -2729,46 +2739,86 @@ function TracyDecompose () {
                                     gap: "10px"
                                 }}
                             >
-                                <span
-                                    style={{
-                                        fontSize: "15px",
-                                        fontWeight: 600,
-                                    }}
-                                >
-                                    Annotate variants
-                                </span>
-                                <HelpTip>
-                                    <div
+                                <label style={{ display: "flex", alignItems: "center", gap: "10px", cursor: "pointer" }}>
+                                    <input
+                                        type="checkbox"
+                                        checked={isAnnotated}
+                                        onChange={(e) => setIsAnnotated(e.target.checked)}
+                                        disabled={locked}
                                         style={{
-                                            fontSize: "10px",
-                                            display: "flex",
-                                            gap: "10px",
+                                            width: "20px",
+                                            height: "20px",
+                                            borderRadius: "50%",
+                                            appearance: "none",
+                                            WebkitAppearance: "none",
+                                            border: "1px solid #FF7F50",
+                                            outline: "none",
+                                            cursor: locked ? "not-allowed" : "pointer",
+                                            opacity: locked ? 0.5 : 1,
+                                            backgroundColor: isAnnotated ? "#FF7F50" : "#fff",
+                                            backgroundImage: isAnnotated
+                                                ? `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'%3E%3C/polyline%3E%3C/svg%3E")`
+                                                : "none",
+                                            backgroundSize: "12px 12px",
+                                            backgroundPosition: "center",
+                                            backgroundRepeat: "no-repeat",
+                                            transition: "all 0.15s ease-in-out",
+                                            boxSizing: "border-box",
+                                            margin: 0,
+                                            flexShrink: 0,
+                                        }}
+                                    />
+                                    <span
+                                        style= {{
+                                            display: 'flex',
                                             flexDirection: "row",
                                             alignItems: "center",
-                                            color: "#555",
+                                            justifyContent: "start",
+                                            gap: "10px"
                                         }}
                                     >
                                         <span
                                             style={{
-                                                border: "none",
-                                                borderRadius: "10px",
-                                                backgroundColor: "#ffc1ab",
-                                                padding: "5px 5px",
-                                                boxSizing: "border-box",
-                                                color: "#1f1f1f",
-                                                fontWeight: "600"
-
+                                                fontSize: "13px",
+                                                fontWeight: 600,
                                             }}
                                         >
-                                            -a [ --annotate ]
+                                            Annotate variants
                                         </span>
-                                        <span>
-                                            Annotate variants [homo_sapiens|homo_sapiens_hg19|mus_musculus|danio_rerio|...]
-                                        </span>
-                                    </div>
-                                </HelpTip>
+                                        <HelpTip>
+                                            <div
+                                                style={{
+                                                    fontSize: "10px",
+                                                    display: "flex",
+                                                    gap: "10px",
+                                                    flexDirection: "row",
+                                                    alignItems: "center",
+                                                    color: "#555",
+                                                }}
+                                            >
+                                                <span
+                                                    style={{
+                                                        border: "none",
+                                                        borderRadius: "10px",
+                                                        backgroundColor: "#ffc1ab",
+                                                        padding: "5px 5px",
+                                                        boxSizing: "border-box",
+                                                        color: "#1f1f1f",
+                                                        fontWeight: "600"
+
+                                                    }}
+                                                >
+                                                    -a [ --annotate ]
+                                                </span>
+                                                <span>
+                                                    Annotate variants [homo_sapiens|homo_sapiens_hg19|mus_musculus|danio_rerio|...]
+                                                </span>
+                                            </div>
+                                        </HelpTip>
+                                    </span>
+                                </label>                                
                             </span>
-                            <select value={annotateOption} onChange={(e) => setAnnotateOption(e.target.value)} style={{width: "50%", border: "1px solid #cfcfcf", borderRadius: "5px", padding: "5px 10px", background: "#fff", boxSizing: "border-box", fontFamily:"inherit", fontSize: "13px", fontWeight: "500", color: "#555"}}>
+                            <select disabled={!isAnnotated || locked} value={annotateOption} onChange={(e) => setAnnotateOption(e.target.value)} style={{width: "50%", border: "1px solid #cfcfcf", cursor: locked ? "not-allowed" : "pointer", borderRadius: "5px", padding: "5px 10px", background: "#fff", boxSizing: "border-box", fontFamily:"inherit", fontSize: "13px", fontWeight: "500", color: "#555"}}>
                                 <option style={{fontFamily:"inherit", fontSize: "13px", fontWeight: "500", color: "#555"}} value="homo_sapiens">Homo sapiens</option>
                                 <option style={{fontFamily:"inherit", fontSize: "13px", fontWeight: "500", color: "#555"}} value="homo_sapiens_hg19">Homo sapiens hg19</option>
                                 <option style={{fontFamily:"inherit", fontSize: "13px", fontWeight: "500", color: "#555"}} value="mus_musculus">Mus musculus</option>
@@ -2944,7 +2994,7 @@ function TracyDecompose () {
                     </div>
                 )}
             </div>
-            <ExecutionPanel exec={exec} toolName="Samtools idxstats" />
+            <ExecutionPanel exec={exec} toolName="Tracy decompose" />
             <div
                 style={{
                     display: "flex",
