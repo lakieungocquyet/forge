@@ -1,6 +1,10 @@
 SCRIPT_DIR_PATH="$(dirname "$(realpath "$0")")"
 mkdir -p "$SCRIPT_DIR_PATH/../../dist/samtools"
 
+rm -rf "$SCRIPT_DIR_PATH/build"
+rm -rf "$SCRIPT_DIR_PATH/htslib-1.24"
+rm -rf "$SCRIPT_DIR_PATH/samtools-1.24"
+
 tar -jxvf  "$SCRIPT_DIR_PATH/../../downloads/samtools-1.24.tar.bz2" -C "$SCRIPT_DIR_PATH"
 tar -jxvf "$SCRIPT_DIR_PATH/../../downloads/htslib-1.24.tar.bz2" -C "$SCRIPT_DIR_PATH"
 

@@ -2,6 +2,12 @@
 SCRIPT_DIR_PATH="$(dirname "$(realpath "$0")")"
 mkdir -p "$SCRIPT_DIR_PATH/../../dist/tracy"
 
+rm -rf "$SCRIPT_DIR_PATH/boost-1.90.0"
+rm -rf "$SCRIPT_DIR_PATH/boost-wasm"
+rm -rf "$SCRIPT_DIR_PATH/htslib-1.24"
+rm -rf "$SCRIPT_DIR_PATH/sdsl-lite-3.0.4"
+rm -rf "$SCRIPT_DIR_PATH/tracy-0.9.1"
+
 tar -zxvf "$SCRIPT_DIR_PATH/../../downloads/tracy-0.9.1.tar.gz" -C "$SCRIPT_DIR_PATH"
 tar -zxvf "$SCRIPT_DIR_PATH/../../downloads/sdsl-3.0.4.tar.gz"  -C "$SCRIPT_DIR_PATH"
 tar -jxvf "$SCRIPT_DIR_PATH/../../downloads/htslib-1.24.tar.bz2" -C "$SCRIPT_DIR_PATH"
